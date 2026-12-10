@@ -1,33 +1,22 @@
-﻿using BepInEx;
+using BepInEx;
 using BepInEx.Configuration;
 using BepInEx.Logging;
-using Diz.Jobs;
-using EFT.CameraControl;
-using SPTScopeTweaks.Data;
+using BepInEx.Unity.IL2CPP;
 using SPTScopeTweaks.Helpers;
 using SPTScopeTweaks.Patches;
-using System.Collections.Generic;
-using UnityEngine;
 
 namespace SPTScopeTweaks
 {
-    [BepInPlugin("com.pein.scopetweak", "Eye Relief Tweak", "1.1.0")]
-    public class Plugin : BaseUnityPlugin
+    [BepInPlugin("com.pein.scopetweak", "Eye Relief Tweak", "2.0.0")]
+    public class Plugin : BasePlugin
     {
-        internal static new ManualLogSource Logger;
+        internal static ManualLogSource Logger;
 
         public static ConfigEntry<float> EyeReliefMultiplier { get; private set; }
 
-        private void Awake()
+        public override void Load()
         {
-            Logger = base.Logger;
-
-            new OpticSightAwakePatch().Enable();
-            // OnGameEndedPatch existed but was never enabled, so OpticMaterialData kept
-            // every OpticSight the session had ever seen - destroyed Unity objects
-            // included - and the SettingChanged handler below walked the whole pile on
-            // each config change. Clearing it at raid end is what the patch is for.
-            new OnGameEndedPatch().Enable();
+            Logger = Log;
 
             EyeReliefMultiplier = Config.Bind(
                 "General",
@@ -39,19 +28,9 @@ namespace SPTScopeTweaks
                 )
             );
 
-            EyeReliefMultiplier.SettingChanged += (sender, args) =>
-            {
-                foreach (KeyValuePair<OpticSight, ScopeMaterialData> kvp in ScopeMaterialData.OpticMaterialData)
-                {
-                    OpticSight opticSight = kvp.Key;
-                    ScopeMaterialData scopeMaterialData = kvp.Value;
+            EyeReliefMultiplier.SettingChanged += (_, _) => ScopeHelper.UpdateAll();
 
-                    if (opticSight != null && scopeMaterialData != null)
-                    {
-                        ScopeHelper.UpdateScopeEyeRelief(opticSight, EyeReliefMultiplier.Value);
-                    }
-                }
-            };
+            new OpticSightAwakePatch().Enable();
         }
     }
 }

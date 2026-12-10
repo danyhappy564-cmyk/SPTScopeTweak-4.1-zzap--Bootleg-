@@ -21,63 +21,43 @@
 
 ## Changelog
 
-The full changelog (1 entry) is in the [`changelog/`](changelog/) folder, 10 per file (higher number = newer, latest: [`CHANGELOG-001.md`](changelog/CHANGELOG-001.md)). Per-release summaries: [Releases](../../releases).
+The full changelog (2 entries) is in the [`changelog/`](changelog/) folder, 10 per file (higher number = newer, latest: [`CHANGELOG-001.md`](changelog/CHANGELOG-001.md)). Per-release summaries: [Releases](../../releases).
 
-# SPT Scope Tweaks (fork)
+# SPT Scope Tweaks
 
-> **Original author · Original repository**
-> **pein** (`peinwastaken`) — https://github.com/peinwastaken/SPTScopeTweak
->
-> This repository is a **fork** of the original above. Features are unchanged; it is only **ported to build and run on SPT 4.1**.
+Adjusts the **eye relief** of magnified scopes. A higher value shrinks the black shadow around the scope picture when you aim, a lower value makes it heavier.
 
-A plugin that adjusts a magnified scope's **eye relief** size through a multiplier in the BepInEx Configuration Manager (F12). Increasing it makes the scope's inner circle (exit pupil) appear larger while aiming, reducing the black border. Default 1.4×, range 0.1~5×.
+**Current target: SPT 5.0**
 
-Current baseline: **SPT 4.1**.
+Original: [peinwastaken/SPTScopeTweak](https://github.com/peinwastaken/SPTScopeTweak)
 
----
+## Setting (F12)
 
-## Changes for the 4.1 port
+| Setting | Default | Range | Meaning |
+|---|---|---|---|
+| `Eye Relief Multiplier` | 1.4 | 0.1 – 5 | Multiplies the original size. 1 is the game default |
 
-### No source renaming was needed
+Changes apply immediately, also in raid.
 
-4.1 distributes a deobfuscated client, but **all names used by this mod were already real names**. All 68 source identifiers were checked against the SPT 4.1 wiki's 4.0→4.1 mapping table, with **zero matches**.
+- **0.5**: the edge goes dark and only the centre stays visible.
+- **1.4 and up**: almost no shadow when aiming straight. The picture is also covered less when weapon sway moves your eye off the lens centre.
 
-| Identifier | 4.1 status |
-|---|---|
-| `EFT.CameraControl.OpticSight` (`Awake`, `LensRenderer`) | Absent from the mapping table; unchanged |
-| `EFT.Player.OnGameSessionEnd` | Unchanged (confirmed in actual 4.1 logs) |
-| Shader keywords `_Scales` / `_Shifts` / `_ShiftDirection` | Material properties, unaffected by deobfuscation |
+Only magnified scopes are affected. Red dots and holographic sights do not change.
 
-For verification, **builds against both pre-rename (original 4.0) and post-rename (4.1-form) assemblies passed**. This mod is unaffected by the 4.0/4.1 name changes.
+## Install
 
-### Build settings were the issue
+Extract `SPTScopeTweaks-2.0.0.zip` into the SPT folder. It is a single client plugin, there is no server part.
 
-- `net472` → `netstandard2.1` (SPT 4.1 client plugin target).
-- **Hardcoded `..\..\` reference paths** only resolved with the repository exactly two levels inside the SPT installation. Replaced with `SptRoot` (default `E:\SPT 4.1`, overridable through `-p:SptRoot=...` or an environment variable). Existing `SPTPath` remains a working alias.
-- **BepInEx / UnityEngine were downloaded from NuGet.** `BepInEx.Core` used `nuget.bepinex.dev`, which may be unreachable depending on network access. `UnityEngine.Modules` was pinned to **2019.4.39**, while EFT 0.16 runs Unity 2022. References now use the installation's assemblies—the exact versions the game actually loads.
-- `CopyToSPT` required `'$(SPTPath)' != ''`, so **a plain build installed nothing**. `SptRoot` always has a value, making deployment work by default.
-- If `SptRoot` is not an SPT installation, the build fails with **one explanatory error**, rather than dozens of missing-type messages.
+`BepInEx/plugins/SPTScopeTweaks/SPTScopeTweaks.dll`
 
-### Also fixed one bug
-
-`OnGameEndedPatch` existed but **was never `Enable()`d in `Plugin.Awake`**. As a result, `OpticMaterialData` was never cleared during a session, retaining destroyed `OpticSight` objects and iterating all of them on every F12 multiplier change. Registered the patch to perform its intended cleanup.
-
-## Building
+## Build
 
 ```
 dotnet build SPTScopeTweaks.csproj -c Release
-dotnet build SPTScopeTweaks.csproj -c Release -p:"SptRoot=D:\내 SPT 경로"
 ```
 
-Builds automatically install to `$(SptRoot)\BepInEx\plugins\SPTScopeTweaks\`.
+Creates `release/SPTScopeTweaks-<version>.zip`. No game install needed.
 
----
+## License
 
-## Verified / Unverified
-
-| | Status |
-|---|---|
-| Need for renaming | **Checked**: all 68 identifiers compared; 0 affected |
-| Builds against original 4.0 / 4.1-form assemblies | **Both passed** |
-| Compilation against actual 4.1 `Assembly-CSharp.dll` | **Not possible**: this environment has no 4.1 client assembly |
-| In-game verification | **Not performed** |
+Original by pein. See [LICENSE](LICENSE).
