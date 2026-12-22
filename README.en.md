@@ -29,6 +29,8 @@ Adjusts the **eye relief** of magnified scopes. A higher value shrinks the black
 
 **Current target: SPT 5.0**
 
+On SPT 4.1, use the [previous release (4.1)](https://github.com/danyhappy564-cmyk/SPTScopeTweak-4.1-zzap--Bootleg-/releases/tag/4.1). Its source is on the [`4.1` branch](https://github.com/danyhappy564-cmyk/SPTScopeTweak-4.1-zzap--Bootleg-/tree/refs/heads/4.1).
+
 Original: [peinwastaken/SPTScopeTweak](https://github.com/peinwastaken/SPTScopeTweak)
 
 ## Setting (F12)
